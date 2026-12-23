@@ -407,6 +407,8 @@
       "@deepseek-ai/dsh-cordis-client-runner/client": ["./packages/extensions/cordis-client-runner/src/client"],
       "@deepseek-ai/dsh-client-ui-cordis": ["./packages/extensions/ui-cordis/src"],
       "@deepseek-ai/dsh-client-ui-cordis/client": ["./packages/extensions/ui-cordis/src/client"],
+      "@deepseek-ai/dsh-theme-ryb": ["./packages/extensions/theme-ryb/src"],
+      "@deepseek-ai/dsh-theme-ryb/client": ["./packages/extensions/theme-ryb/src/client"],
       "@deepseek-ai/dsh-client-test-runtime": ["./packages/test-support/client-runtime/src"],
       "@deepseek-ai/dsh-client-shortcuts/protocol": ["./packages/client/shortcuts/src/protocol.ts"],
       "@deepseek-ai/dsh-client-shortcuts": ["./packages/client/shortcuts/src"],

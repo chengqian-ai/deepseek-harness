@@ -13,8 +13,7 @@
   height: 100%;
   display: block;
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.16;
   color: var(--dsw-alias-label-secondary);
-  filter: grayscale(1);
   font-family: var(--ds-font-family-code);
 }

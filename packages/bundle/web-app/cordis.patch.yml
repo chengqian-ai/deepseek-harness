@@ -288,6 +288,9 @@
     - id: ui-theme
       name: '@deepseek-ai/dsh-client-ui-theme'
 
+    - id: theme-ryb
+      name: '@deepseek-ai/dsh-theme-ryb'
+
     - id: locale
       name: '@deepseek-ai/dsh-client-locale'
 

@@ -3,17 +3,17 @@
 /* Figma 2121:39336 / 2138:44626, Platform modes. Native material supplies the blur. */
 body {
   color-scheme: light dark;
-  --dsw-alias-label-primary: #0f1115;
-  --dsw-alias-label-secondary: #61666b;
-  --dsw-alias-label-tertiary: #81858c;
-  --dsw-alias-label-primary-inverted: #fff;
-  --dsw-alias-brand-primary: var(--dsw-alias-label-primary);
-  --dsw-alias-button-primary-hover: #43454a;
+  --dsw-alias-label-primary: #24211e;
+  --dsw-alias-label-secondary: #665f57;
+  --dsw-alias-label-tertiary: #8a8177;
+  --dsw-alias-label-primary-inverted: #fdfbf7;
+  --dsw-alias-brand-primary: #2a52be;
+  --dsw-alias-button-primary-hover: #1f409a;
   --dsw-alias-button-elevated-fill: #fff;
-  --dsw-alias-button-floating-hover: #f1f3f5;
-  --dsw-alias-border-l2: #0000001a;
-  --dsw-alias-border-l4: #00000029;
-  --dsw-alias-label-caption: #adb2b8;
+  --dsw-alias-button-floating-hover: #f3ede1;
+  --dsw-alias-border-l2: rgba(44, 38, 30, 0.12);
+  --dsw-alias-border-l4: rgba(44, 38, 30, 0.22);
+  --dsw-alias-label-caption: #9e958a;
   --welcome-tint: var(--dsw-desktop-window-tint);
   --ds-transition-duration: 0.2s;
   --ds-transition-duration-slow: 0.3s;
@@ -24,16 +24,17 @@ body {
 
 @media (prefers-color-scheme: dark) {
   body {
-    --dsw-alias-label-primary: #f9fafb;
-    --dsw-alias-label-secondary: #cfd3d6;
-    --dsw-alias-label-tertiary: #adb2b8;
-    --dsw-alias-label-primary-inverted: #353638;
-    --dsw-alias-button-primary-hover: #ebeef2;
-    --dsw-alias-button-elevated-fill: #43454a;
-    --dsw-alias-button-floating-hover: #353638;
-    --dsw-alias-border-l2: #ffffff1f;
-    --dsw-alias-border-l4: #ffffff33;
-    --dsw-alias-label-caption: #81858c;
+    --dsw-alias-label-primary: #f5f0e6;
+    --dsw-alias-label-secondary: #bdb4a7;
+    --dsw-alias-label-tertiary: #92887b;
+    --dsw-alias-label-primary-inverted: #181715;
+    --dsw-alias-brand-primary: #6b93f5;
+    --dsw-alias-button-primary-hover: #85a7f8;
+    --dsw-alias-button-elevated-fill: #292622;
+    --dsw-alias-button-floating-hover: #322e29;
+    --dsw-alias-border-l2: rgba(245, 240, 230, 0.14);
+    --dsw-alias-border-l4: rgba(245, 240, 230, 0.25);
+    --dsw-alias-label-caption: #786f64;
   }
 }
 
