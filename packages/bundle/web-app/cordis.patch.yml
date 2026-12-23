@@ -14,6 +14,12 @@
 
 # ── surface-specific values the base deliberately omits ─────────────────────
 
+- id: deepseek-account
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
 - id: system-prompt
   config:
     personaPrefix: >-
@@ -155,11 +161,8 @@
 
     # Configuration-surface reads and writes over Typert Remote. Each method
     # reports an actionable error when its settings-domain provider is absent.
-    - id: ui-settings-account
-      name: '@deepseek-ai/dsh-client-ui-settings-account'
-
-    - id: ui-account-notifications
-      name: '@deepseek-ai/dsh-client-ui-account-notifications'
+    - id: ui-settings-plane
+      name: '@deepseek-ai/dsh-client-ui-settings-plane'
 
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
@@ -271,8 +274,14 @@
         # The listener's bind IP is accepted separately from this list.
         trustedHosts: !!js ctx.webStartup.trustedHosts
 
-    - id: authentication-token
-      name: '@deepseek-ai/dsh-host-authentication-token'
+    - id: authentication-plane
+      name: '@deepseek-ai/dsh-host-authentication-plane'
+      config:
+        planeOrigin: !!js process.env.DSH_PLANE_ORIGIN ?? ''
+        workspaceSlug: !!js process.env.DSH_PLANE_WORKSPACE_SLUG ?? ''
+
+    - id: plane
+      name: '@deepseek-ai/dsh-plane'
 
     # Raw Blob and ReadableStream uploads run independently of Connection's
     # RPC and generation service.

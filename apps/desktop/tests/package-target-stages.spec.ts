@@ -94,6 +94,9 @@ it.each(['mac-arm64', 'mac-x64', 'win-x64'] as const)('builds %s native addons b
       expect(capture[3].env).toMatchObject({ VSCMD_ARG_TGT_ARCH: 'x64' })
       expect(capture[3].env).not.toHaveProperty('DSH_DESKTOP_WINDOWS_TOKEN_PIN')
     } else {
+      const macHelper = `--dir packages/computer-use/cua-macos run build:native --arch ${target === 'mac-x64' ? 'x86_64' : 'arm64'}`
+      if (mode === '--unsigned') expect(stages.slice(0, packIndex)).toContain(macHelper)
+      else expect(stages).not.toContain(macHelper)
       expect(stages.some(stage => stage.startsWith('--dir packages/experimental/'))).toBe(false)
     }
     expect(stages.indexOf(native)).toBeLessThan(stages.findIndex(stage => stage.startsWith('run prepare:runtime')))

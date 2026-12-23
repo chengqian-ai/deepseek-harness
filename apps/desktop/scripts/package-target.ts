@@ -492,6 +492,14 @@ export async function packageTarget(
     try { await execute(args, env, cwd) }
     catch (error) { preparationFailure ??= { error }; throw error }
   }
+  if (target.platform === 'darwin' && invocation.unsigned) {
+    await packagingStep(run?.directory, 'macos:cua-helper', async () => {
+      const provider = 'packages/computer-use/cua-macos'
+      rmSync(join(REPOSITORY_ROOT, provider, 'native/bin'), { recursive: true, force: true })
+      const swiftArch = target.arch === 'x64' ? 'x86_64' : target.arch
+      await executePreparation(['--dir', provider, 'run', 'build:native', '--arch', swiftArch], buildEnv, REPOSITORY_ROOT)
+    })
+  }
   if (target.platform === 'win32') {
     const clearHelperOutput = (output: string, executable: string): void => {
       try {
