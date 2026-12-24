@@ -418,6 +418,7 @@
     { "path": "./packages/experimental/office-frame-forwarding-bundle" },
     { "path": "./packages/experimental/webhook" },
     { "path": "./packages/experimental/webhook-github" },
+    { "path": "./packages/experimental/plane-autopilot/tsconfig.host.json" },
     { "path": "./packages/todo/tool-todo" },
     { "path": "./packages/plan/plan-mode" },
     { "path": "./packages/preset/agent-preset-registry" },

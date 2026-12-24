@@ -58,6 +58,8 @@ type ChildDeliveryOptions = {
   readonly signal: AbortSignal
   /** Recheck the original model caller at final inbox admission. */
   readonly authorize?: () => void
+  /** Allow restoring one-shot or descriptor-less subagents for human chat follow-ups. */
+  readonly allowOneShot?: boolean
   /** Record successful inbox admission before another asynchronous operation can intervene. */
   readonly onAccepted?: () => void
 }
@@ -610,7 +612,7 @@ export class SubagentManager {
 
   /** Resolve the live owner through verified creation edges without activating ancestors. */
   private async resolveCreationAncestry(
-    source: SessionObservation, signal: AbortSignal, root?: Agent,
+    source: SessionObservation, signal: AbortSignal, root?: Agent, resumeRoot = false,
   ): Promise<Pick<MaterializeBase, 'root' | 'ancestors' | 'path'>> {
     const ancestors: SessionId[] = []
     const names: (string | undefined)[] = []
@@ -635,7 +637,10 @@ export class SubagentManager {
       ;({ header, projections, inheritedEventCount } = parent)
     }
     if (root === undefined && ancestors.length > 0 && header.origin !== 'subagent') {
-      const owner = this.ctx.agents.get(header.id)
+      let owner = this.ctx.agents.get(header.id)
+      if (owner === undefined && resumeRoot) {
+        owner = await this.resumeRootForPrompt(header.id, projections?.values.agentPreset ?? header.agentPreset, signal)
+      }
       if (owner === undefined || this.rootOf(owner) !== owner) {
         throw new SubagentError('subagent tree root is not live', 'CONTINUATION_UNAVAILABLE')
       }
@@ -644,10 +649,41 @@ export class SubagentManager {
     throw new SubagentError(`agent "${source.header.id}" is not a member of this subagent tree`, 'UNAUTHORIZED')
   }
 
+  /** Resume a cold root Session on demand so a human can continue chatting with any of its subagents. */
+  private async resumeRootForPrompt(
+    rootId: SessionId,
+    agentPreset: string | undefined,
+    signal: AbortSignal,
+  ): Promise<Agent | undefined> {
+    const existing = this.ctx.agents.get(rootId)
+    if (existing !== undefined) return existing
+    try {
+      const presets = this.ctx.get('agentPresets')
+      const resolvedPreset = presets === undefined ? undefined : await presets.resolve(agentPreset)
+      const handle = await this.ownerCtx.agents.resume({
+        resumeSessionId: rootId,
+        signal,
+        ...(resolvedPreset === undefined
+          ? {}
+          : {
+            setup: async (agentCtx: Context) => {
+              await presets?.mount(agentCtx, resolvedPreset.id)
+            },
+          }),
+      })
+      return handle.agent
+    } catch (error: unknown) {
+      signal.throwIfAborted()
+      const concurrent = this.ctx.agents.get(rootId)
+      if (concurrent !== undefined) return concurrent
+      throw new SubagentError(`subagent tree root "${rootId}" could not be resumed: ${failureMessage(error)}`, 'CONTINUATION_UNAVAILABLE', { cause: error })
+    }
+  }
+
   /**
-   * Deliver one host-authored prompt through the target's live subagent tree root.
+   * Deliver one host-authored prompt through the target's subagent tree root, resuming the root or a one-shot child when needed.
    * Remote callers must be authorized for the target Session before invoking this operation.
-   * @param childId - durable continuable subagent session id.
+   * @param childId - durable subagent session id.
    * @param content - model-visible prompt blocks.
    * @param options - inbox destination, durable attribution, and cancellation before acceptance.
    * @returns the accepted durable message id.
@@ -661,9 +697,9 @@ export class SubagentManager {
     let root = this.resident.get(childId)?.root
     if (root === undefined) {
       using source = await this.observeContinuation(childId, options.signal)
-      ;({ root } = await this.resolveCreationAncestry(source, options.signal))
+      ;({ root } = await this.resolveCreationAncestry(source, options.signal, undefined, true))
     }
-    return this.deliverToMember(root, childId, content, options)
+    return this.deliverToMember(root, childId, content, { ...options, allowOneShot: true })
   }
 
   /**
@@ -1398,7 +1434,7 @@ export class SubagentManager {
         }
         const activation = this.resident.get(childId)
         if (activation === undefined) {
-          const restored = await this.restoreTarget(root, childId, options.signal)
+          const restored = await this.restoreTarget(root, childId, options.signal, undefined, options.allowOneShot === true)
           return { messageId: await this.submitMaterialized(restored, content, options, root) }
         }
         if (activation.root !== root) throw new SubagentError('target belongs to another subagent tree', 'UNAUTHORIZED')
@@ -1436,7 +1472,7 @@ export class SubagentManager {
    * @returns the published Activation.
    */
   private async restoreTarget(
-    root: Agent, childId: SessionId, signal: AbortSignal, maintenanceSelection?: ModelSelection,
+    root: Agent, childId: SessionId, signal: AbortSignal, maintenanceSelection?: ModelSelection, allowOneShot = false,
   ): Promise<Activation> {
     return this.trackStartup(root, signal, async (signal) => {
       using source = await this.observeContinuation(childId, signal)
@@ -1453,7 +1489,7 @@ export class SubagentManager {
           { cause: error },
         )
       }
-      if (descriptor === undefined || descriptor.mode !== 'continuable') {
+      if (!allowOneShot && (descriptor === undefined || descriptor.mode !== 'continuable')) {
         throw new SubagentError(
           `subagent "${childId}" has no supported continuation state and cannot be resumed; choose a different target`,
           'NOT_RESUMABLE',
@@ -1469,7 +1505,22 @@ export class SubagentManager {
           'CONTINUATION_UNAVAILABLE',
         )
       }
-      const agentOptions = restorationOptions(descriptor, source.projections?.values.modelSelection?.next, maintenanceSelection)
+      const rootModel = root.model.current()
+      const fallbackModel: ModelSelection | undefined = allowOneShot && descriptor?.mode !== 'continuable'
+        && rootModel !== undefined && rootModel.provider && rootModel.model
+        ? {
+          provider: rootModel.provider,
+          model: rootModel.model,
+          ...rootModel.reasoningEffort === undefined ? {} : { reasoningEffort: rootModel.reasoningEffort },
+        }
+        : undefined
+      const agentOptions = restorationOptions(
+        descriptor,
+        source.projections?.values.modelSelection?.next,
+        maintenanceSelection,
+        fallbackModel,
+      )
+      const provider = descriptor?.provider ?? 'spawn'
       let activation: Activation
       try {
         const projectedPreset = source.projections?.values.agentPreset
@@ -1481,15 +1532,16 @@ export class SubagentManager {
         activation = await this.materialize({
           kind: 'local',
           childId,
-          provider: descriptor.provider,
+          provider,
           root,
           ancestors,
           path,
+          ...(allowOneShot && descriptor?.mode !== 'continuable' ? { delivery: 'caller' as const } : {}),
           agentOptions,
           composition: {
             agentPreset: agentPreset ?? undefined,
-            persona: descriptor.persona,
-            toolFilter: descriptor.toolFilter,
+            persona: descriptor?.mode === 'continuable' ? descriptor.persona : undefined,
+            toolFilter: descriptor?.mode === 'continuable' ? descriptor.toolFilter : undefined,
           },
           signal,
           maintenance: maintenanceSelection !== undefined,

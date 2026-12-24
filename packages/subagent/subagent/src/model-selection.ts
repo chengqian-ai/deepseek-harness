@@ -1,7 +1,7 @@
 /** Model selection resolved before a local child is created or restored. */
 
 import type { AgentOptions, ModelSelection } from '@deepseek-ai/dsh-agent'
-import type { ContinuableSubagentDescriptorData } from './descriptor.ts'
+import type { SubagentDescriptorData } from './descriptor.ts'
 import { SubagentError } from './error.ts'
 
 /**
@@ -32,13 +32,17 @@ export function requireInitialModel(options: AgentOptions): ModelSelection {
  * @throws {SubagentError} with NOT_RESUMABLE when no source supplies a complete model.
  */
 export function restorationOptions(
-  descriptor: ContinuableSubagentDescriptorData,
+  descriptor: SubagentDescriptorData | undefined,
   recorded: ModelSelection | null | undefined,
   selecting?: ModelSelection,
+  fallback?: ModelSelection,
 ): AgentOptions {
-  const { agentProvider: provider, agentModel: model, agentReasoningEffort: reasoningEffort } = descriptor
+  const provider = descriptor?.mode === 'continuable' ? descriptor.agentProvider : undefined
+  const model = descriptor?.mode === 'continuable' ? descriptor.agentModel : undefined
+  const reasoningEffort = descriptor?.mode === 'continuable' ? descriptor.agentReasoningEffort : undefined
   if (recorded == null && (!provider || !model)) {
     if (selecting !== undefined) return { ...selecting }
+    if (fallback !== undefined) return { ...fallback }
     throw new SubagentError(
       'subagent has no complete saved model selection and cannot be resumed; select its model or create a new child',
       'NOT_RESUMABLE',

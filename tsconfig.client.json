@@ -82,6 +82,7 @@
     { "path": "./packages/client/ui-settings-account/tsconfig.client.json" },
     { "path": "./packages/client/ui-settings-plane" },
     { "path": "./packages/connector/plane/tsconfig.client.json" },
+    { "path": "./packages/experimental/plane-autopilot/tsconfig.client.json" },
     { "path": "./packages/client/ui-account-notifications" },
     // Shared leaf: Client boot code type-imports ./types; the HTTP service and
     // webserver/* events stay in the Host leaf.

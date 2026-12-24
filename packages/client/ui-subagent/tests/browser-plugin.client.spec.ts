@@ -307,13 +307,10 @@ describe('apply', () => {
     })
     expect(select(owner(undefined))).toBeNull()
     expect(select(owner(null))).toBeNull()
-    expect(select(owner({ address: { ...address, mode: 'one-shot' } })))
-      .toEqual({ reason: 'one-shot' })
-    // One-shot stays read-only even while running: it has no stop action.
-    expect(select(owner({ address: { ...address, mode: 'one-shot' } }, true)))
-      .toEqual({ reason: 'one-shot' })
-    expect(select(owner({ address: { ...address, mode: 'unknown' } })))
-      .toEqual({ reason: 'unknown' })
+    // All session-backed subagents keep the normal interactive composer available.
+    expect(select(owner({ address: { ...address, mode: 'one-shot' } }))).toBeNull()
+    expect(select(owner({ address: { ...address, mode: 'one-shot' } }, true))).toBeNull()
+    expect(select(owner({ address: { ...address, mode: 'unknown' } }))).toBeNull()
     expect(select(owner({ address }))).toBeNull()
     expect(select(owner({ address }, true))).toBeNull()
   })

@@ -1,0 +1,38 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo"
+  },
+  "files": [
+    "src/index.ts",
+    "src/types.ts",
+    "src/comments.ts",
+    "src/engine.ts",
+    "src/phase.ts",
+    "src/plane-client.ts",
+    "src/prompts.ts",
+    "src/result.ts",
+    "src/runtime.ts",
+    "src/store.ts",
+    "src/worktree.ts"
+  ],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../../vendor/schemastery" },
+    { "path": "../../util/brand" },
+    { "path": "../../llm/llm" },
+    { "path": "../../core/session" },
+    { "path": "../../core/agent" },
+    { "path": "../../core/agent-default-model" },
+    { "path": "../../preset/agent-preset-registry" },
+    { "path": "../../interaction/permission-presets" },
+    { "path": "../../session/session-persistence" },
+    { "path": "../../session/session-title" },
+    { "path": "../../storage/storage-domain" },
+    { "path": "../../subagent/subagent" },
+    { "path": "../../client/connection/tsconfig.host.json" },
+    { "path": "../../host/authentication-plane" }
+  ]
+}

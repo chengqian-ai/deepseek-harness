@@ -283,6 +283,12 @@
     - id: plane
       name: '@deepseek-ai/dsh-plane'
 
+    # Analyzes Plane work items that enter a mapped project's trigger states in
+    # their own root Sessions; does nothing until a project mapping is saved
+    # through /api/plane-autopilot/projects.
+    - id: plane-autopilot
+      name: '@deepseek-ai/dsh-plane-autopilot'
+
     # Raw Blob and ReadableStream uploads run independently of Connection's
     # RPC and generation service.
     - id: file-upload

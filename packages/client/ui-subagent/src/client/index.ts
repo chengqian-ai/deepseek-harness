@@ -43,12 +43,8 @@ export type {
  */
 export const inject = ['sessions', 'uiWorkspace', 'slots', 'locale', 'sidebarRight', 'uiSession', 'uiSession.sessionStatus']
 
-/** Claim the composer when the child mode does not allow follow-ups. */
-function selectReadOnlySubagent(owner: ComposerChainProps): SubagentReadOnlyMatch | null {
-  const subagent = owner.session?.subagent
-  if (subagent === undefined || subagent === null) return null
-  if (subagent.address.mode === 'unknown') return { reason: 'unknown' }
-  if (subagent.address.mode === 'one-shot') return { reason: 'one-shot' }
+/** Keep the normal composer available for all session-backed subagents. */
+function selectReadOnlySubagent(_owner: ComposerChainProps): SubagentReadOnlyMatch | null {
   return null
 }
 
