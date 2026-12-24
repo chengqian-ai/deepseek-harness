@@ -90,8 +90,8 @@
     - id: agent-default-model
       name: '@deepseek-ai/dsh-agent-default-model'
       config:
-        provider: deepseek-official
-        model: deepseek-flash
+        provider: intranet
+        model: qwen-cn/deepseek-v4.1-flash-1214
 
     - id: jobs
       name: '@deepseek-ai/dsh-jobs-local'
@@ -138,6 +138,24 @@
     # document.
     - id: llm-pi-ai
       name: '@deepseek-ai/dsh-llm-pi-ai'
+
+    # Intranet model gateway sync: exchanges AK/SK for baseurl, apikey, and
+    # modellist with TTL + local disk caching so clients do not poll frequently.
+    - id: llm-intranet-sync
+      name: '@deepseek-ai/dsh-llm-pi-ai/intranet-sync'
+      config:
+        exchangeUrl: !!js process.env.INTRANET_LLM_EXCHANGE_URL ?? 'http://10.99.6.19:8787/v1/exchange'
+        provider: intranet
+        displayName: 企业模型网关
+        api: openai-completions
+        akEnv: INTRANET_LLM_AK
+        skEnv: INTRANET_LLM_SK
+        apiKeyEnv: INTRANET_LLM_API_KEY
+        refreshIntervalMs: 3600000
+        retryCooldownMs: 60000
+        requestTimeoutMs: 10000
+        cachePath: !!js dshHomePath('intranet-models-cache.json')
+        stripModelPrefix: true
 
     - id: session-persistence-jsonl
       name: '@deepseek-ai/dsh-session-persistence-jsonl'
@@ -564,6 +582,8 @@
     # choice.
     - id: llm-deepseek
       name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+      disabled: true
 
     - id: llm-deepseek-account
       name: '@deepseek-ai/dsh-llm-deepseek-account'
+      disabled: true
